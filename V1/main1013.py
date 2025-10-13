@@ -1,7 +1,7 @@
 """
-@File   : main0827
+@File   : main1013
 @Author : 74775
-@Date   : 2025/8/27 17:22
+@Date   :
 """
 import uvicorn
 from fastapi import FastAPI
@@ -27,7 +27,7 @@ def create_app():
             "connections": {"default": setting.DATABASE_URL},
             "apps": {
                 "models": {
-                    "models": ["models"],
+                    "models": ["app.models"],
                     "default_connection": "default",
                 }
             },
@@ -41,4 +41,4 @@ def create_app():
 app_ = create_app()
 
 if __name__ == "__main__":
-    uvicorn.run("main0827:app_", reload=True)
+    uvicorn.run("main1013:app_", reload=True)
