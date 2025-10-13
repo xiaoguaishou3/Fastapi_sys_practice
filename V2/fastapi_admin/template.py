@@ -6,9 +6,8 @@ from urllib.parse import urlencode
 from jinja2 import pass_context
 from starlette.requests import Request
 from starlette.templating import Jinja2Templates
+from .constants import BASE_DIR
 
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 templates.env.globals["VERSION"] = "1.0.3"
 templates.env.globals["NOW_YEAR"] = date.today().year

@@ -5,6 +5,8 @@
 """
 import uvicorn
 from fastapi import FastAPI
+
+from .fastapi_admin.constants import BASE_DIR
 # from starlette.middleware.base import BaseHTTPMiddleware
 
 # from app.widgets.login import authenticate_user

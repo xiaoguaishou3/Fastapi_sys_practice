@@ -2,9 +2,9 @@ import os
 
 from babel.support import Translations
 
+from .constants import BASE_DIR
 from .template import templates
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 TRANSLATIONS = {
     "zh_CN": Translations.load(os.path.join(BASE_DIR, "locales"), locales=["zh_CN"]),
     "en_US": Translations.load(os.path.join(BASE_DIR, "locales"), locales=["en_US"]),
