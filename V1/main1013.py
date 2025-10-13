@@ -5,9 +5,11 @@
 """
 import uvicorn
 from fastapi import FastAPI
+# from starlette.middleware.base import BaseHTTPMiddleware
 
-from routes.users import router as users
-import setting
+from app.routes.users import router as users
+# from app.widgets.login import authenticate_user
+from app import setting
 from tortoise.contrib.fastapi import register_tortoise
 
 
@@ -32,6 +34,8 @@ def create_app():
         },
         generate_schemas=True,
     )
+
+    # app.add_middleware(BaseHTTPMiddleware, dispatch=authenticate_user)
 
     return app
 app_ = create_app()
