@@ -24,7 +24,7 @@ class Method(StrEnum):
     PUT = "PUT"
     PATCH = "PATCH"
 
-from i18n import _
+from .i18n import _
 from .widgets import Widget, displays, inputs
 from .widgets.filters import Filter
 

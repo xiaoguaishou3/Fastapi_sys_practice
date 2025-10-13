@@ -8,7 +8,7 @@ from tortoise import Model
 from tortoise.queryset import QuerySet
 
 from .. import constants
-from inputs import Input
+from .inputs import Input
 
 
 class Filter(Input):
