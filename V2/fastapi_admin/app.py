@@ -13,13 +13,7 @@ from .resources import Dropdown
 from .resources import Model as ModelResource
 from .resources import Resource
 from .routes import router
-
-
-class Provider:
-    name = "provider"
-
-    async def register(self, app):
-        setattr(app, self.name, self)
+from .providers import Provider
 
 
 class FastAPIAdmin(FastAPI):
