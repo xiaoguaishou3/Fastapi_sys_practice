@@ -6,7 +6,11 @@
 import os
 import uvicorn
 from fastapi import FastAPI
+from starlette.responses import RedirectResponse
+from starlette.staticfiles import StaticFiles
 
+from app.models import Admin
+from fastapi_admin.providers.admin_provider import UsernamePasswordProvider
 from fastapi_admin.constants import BASE_DIR
 # from starlette.middleware.base import BaseHTTPMiddleware
 
@@ -21,6 +25,11 @@ from fastapi_admin.app import app as admin_app
 def create_app():
     app = FastAPI()
 
+    app.mount(
+        "/static",
+        StaticFiles(directory=os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")),
+        name="static",
+    )
     # TODO: add provider routers here
     # app.include_router(provider)
 
@@ -38,6 +47,10 @@ def create_app():
         generate_schemas=True,
     )
 
+    @app.get("/")
+    async def index():
+        return RedirectResponse(url="/admin")
+
     @app.on_event("startup")
     async def startup():
         await admin_app.configure(
@@ -45,8 +58,10 @@ def create_app():
             template_folders=[os.path.join(BASE_DIR, "templates")],
             favicon_url="/static/favicon.png",
             providers=[
-                # TODO: add provider instances here
-                LoginProvider()
+                UsernamePasswordProvider(
+                    login_logo_url="/static/xixi.png",
+                    admin_model=Admin,
+                )
             ],
         )
 
