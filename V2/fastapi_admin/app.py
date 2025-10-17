@@ -4,9 +4,10 @@
 @Date   : 2025/10/13 16:15
 """
 from typing import Dict, List, Optional, Type
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from pydantic import HttpUrl
 from tortoise import Model
+from starlette.requests import Request
 
 from . import template, i18n
 from .resources import Dropdown
@@ -14,6 +15,8 @@ from .resources import Model as ModelResource
 from .resources import Resource
 from .routes import router
 from .providers import Provider
+from .template import templates
+from .utils.depends_func import get_resources
 
 
 class FastAPIAdmin(FastAPI):
@@ -76,3 +79,20 @@ app = FastAPIAdmin(
     description="A fast admin dashboard based on fastapi and tortoise-orm with tabler ui.",
 )
 app.include_router(router)
+
+@app.get("/")
+async def home(
+    request: Request,
+    resources=Depends(get_resources),
+):
+    return templates.TemplateResponse(
+        "dashboard.html",
+        context={
+            "request": request,
+            "resources": resources,
+            "resource_label": "Dashboard",
+            "page_pre_title": "overview",
+            "page_title": "Dashboard",
+        },
+    )
+
