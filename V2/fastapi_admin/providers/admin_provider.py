@@ -4,6 +4,7 @@
 @Date   : 2025/10/15 16:07
 """
 import uuid
+
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_303_SEE_OTHER
@@ -54,6 +55,12 @@ class UsernamePasswordProvider(Provider):
         app.get(self.login_path)(self.login_view)
         app.post(self.login_path)(self.login)
 
+        app.get("/init")(self.init_view)
+        app.post("/init")(self.init)
+
+        # app.get("/password")(self.password_view)
+        # app.post("/password")(self.password)
+
     async def login(self, request: Request):
         form = await request.form()
         username = form.get("username")
@@ -86,3 +93,33 @@ class UsernamePasswordProvider(Provider):
         # await redis.set(constants.LOGIN_USER.format(token=token), admin.pk, ex=expire)
         return response
 
+    async def create_user(self, username, password):
+        return await self.admin_model.create(username=username, password=password)
+
+    async def init_view(self, request: Request):
+        exists = await self.admin_model.all().limit(1).exists()
+        if exists:
+            return await self.redirect_login(request)
+        return templates.TemplateResponse("init.html", context={"request": request})
+
+
+    async def init(self, request: Request):
+        exists = await self.admin_model.all().limit(1).exists()
+        if exists:
+            return await self.redirect_login(request)
+        form = await request.form()
+        username = form.get("username")
+        password = form.get("password")
+        confirm_password = form.get("confirm_password")
+
+        if password != confirm_password:
+            return templates.TemplateResponse(
+                "init.html",
+                context={"request": request, "error": _("confirm_password_different")},
+            )
+
+        await self.create_user(username, password)
+        return await self.redirect_login(request)
+
+    async def redirect_login(self, request: Request):
+        return RedirectResponse(url=request.app.admin_path + self.login_path, status_code=HTTP_303_SEE_OTHER)
