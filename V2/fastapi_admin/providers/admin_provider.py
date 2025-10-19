@@ -5,6 +5,7 @@
 """
 import uuid
 
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_303_SEE_OTHER
@@ -60,6 +61,25 @@ class UsernamePasswordProvider(Provider):
 
         # app.get("/password")(self.password_view)
         # app.post("/password")(self.password)
+
+        app.add_middleware(BaseHTTPMiddleware, dispatch=self.auth_middleware)
+
+    async def auth_middleware(self, request: Request, call_next):
+        token = request.cookies.get(self.access_token)
+        path = request.scope["path"]
+        admin = None
+        if token:
+            admin_id = 1
+            admin = await self.admin_model.get_or_none(pk=admin_id)
+
+        request.state.admin = admin
+
+        # 判断是否是admin用户 而且正在登录页面
+        if admin and path == self.login_path:
+            return RedirectResponse(url=request.app.admin_path, status_code=HTTP_303_SEE_OTHER)
+
+        response = await call_next(request)
+        return response
 
     async def login(self, request: Request):
         form = await request.form()
