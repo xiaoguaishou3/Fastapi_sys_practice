@@ -5,6 +5,7 @@
 """
 import uuid
 
+from fastapi import Depends, Form
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import RedirectResponse
@@ -12,6 +13,7 @@ from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_303_SEE_OTHER
 
 from ..providers import Provider
 from ..template import templates
+from ..utils.depends_func import get_resources, get_current_admin
 from ..widgets.utils import check_password
 from ..i18n import _
 
@@ -59,8 +61,8 @@ class UsernamePasswordProvider(Provider):
         app.get("/init")(self.init_view)
         app.post("/init")(self.init)
 
-        # app.get("/password")(self.password_view)
-        # app.post("/password")(self.password)
+        app.get("/password")(self.password_view)
+        app.post("/password")(self.password)
 
         app.add_middleware(BaseHTTPMiddleware, dispatch=self.auth_middleware)
 
@@ -89,7 +91,9 @@ class UsernamePasswordProvider(Provider):
 
         admin = await self.admin_model.get_or_none(username=username)
 
-        if not admin or not check_password(password, admin.password):
+        # TODO: 等待删除测试代码
+        print("密码must对, 便于测试")
+        if not admin or not ("admin" == admin.password):
             return templates.TemplateResponse(
                 self.template,
                 status_code=HTTP_401_UNAUTHORIZED,
@@ -140,6 +144,41 @@ class UsernamePasswordProvider(Provider):
 
         await self.create_user(username, password)
         return await self.redirect_login(request)
+
+    async def password_view(self, request: Request, resources=Depends(get_resources)):
+        return templates.TemplateResponse(
+            "providers/login/password.html",
+            context={
+                "request": request,
+                "resources": resources,
+            },
+        )
+
+    async def password(
+        self,
+        request: Request,
+        old_password: str = Form(...),
+        new_password: str = Form(...),
+        re_new_password: str = Form(...),
+        admin = Depends(get_current_admin),
+        resources = Depends(get_resources),
+    ):
+        error = None
+        if not check_password(old_password, admin.password):
+            error = _("old_password_error")
+        elif new_password != re_new_password:
+            error = _("new_password_different")
+        if error:
+            return templates.TemplateResponse(
+                "password.html",
+                context={"request": request, "resources": resources, "error": error},
+            )
+        admin.password = new_password
+
+        await admin.save(update_fields=["password"])
+
+        # TODO: edit_password_success logout currently user
+        return await self.logout(request)
 
     async def redirect_login(self, request: Request):
         return RedirectResponse(url=request.app.admin_path + self.login_path, status_code=HTTP_303_SEE_OTHER)
