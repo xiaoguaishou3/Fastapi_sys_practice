@@ -6,6 +6,8 @@
 from typing import Dict, List, Optional, Type
 from fastapi import FastAPI, Depends
 from pydantic import HttpUrl
+from starlette.responses import RedirectResponse
+from starlette.status import HTTP_403_FORBIDDEN
 from tortoise import Model
 from starlette.requests import Request
 
@@ -13,7 +15,7 @@ from . import template, i18n
 from .resources import Dropdown
 from .resources import Model as ModelResource
 from .resources import Resource
-from .routes import router
+from .routes import router, get_current_admin
 from .providers import Provider
 from .template import templates
 from .utils.depends_func import get_resources
@@ -98,5 +100,5 @@ async def home(
             },
         )
     else:
-        return RedirectResponse(url=request.app.admin_path + "/login", status_code=HTTP_303_SEE_OTHER)
+        return RedirectResponse(url=request.app.admin_path + "/login", status_code=HTTP_403_FORBIDDEN)
 
