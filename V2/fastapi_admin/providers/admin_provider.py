@@ -57,6 +57,8 @@ class UsernamePasswordProvider(Provider):
     async def register(self, app: "FastAPIAdmin"):
         await super(UsernamePasswordProvider, self).register(app)
 
+        app.get(self.logout_path)(self.logout)
+
         app.get(self.login_path)(self.login_view)
         app.post(self.login_path)(self.login)
 
@@ -182,6 +184,15 @@ class UsernamePasswordProvider(Provider):
 
         # TODO: edit_password_success logout currently user
         return await self.logout(request)
+
+    async def logout(self, request: Request):
+        response = await self.redirect_login(request)
+        response.delete_cookie(self.access_token, path=request.app.admin_path)
+        token = request.cookies.get(self.access_token)
+        # await request.app.redis.delete(constants.LOGIN_USER.format(token=token))
+        CACHE.pop(token)
+        return response
+
 
     async def redirect_login(self, request: Request):
         return RedirectResponse(url=request.app.admin_path + self.login_path, status_code=HTTP_303_SEE_OTHER)
