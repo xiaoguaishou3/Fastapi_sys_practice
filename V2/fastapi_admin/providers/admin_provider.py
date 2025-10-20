@@ -91,9 +91,7 @@ class UsernamePasswordProvider(Provider):
 
         admin = await self.admin_model.get_or_none(username=username)
 
-        # TODO: 等待删除测试代码
-        print("密码must对, 便于测试")
-        if not admin or not ("admin" == admin.password):
+        if not admin or not check_password(password, admin.password):
             return templates.TemplateResponse(
                 self.template,
                 status_code=HTTP_401_UNAUTHORIZED,
