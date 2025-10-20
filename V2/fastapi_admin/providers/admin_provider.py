@@ -4,6 +4,7 @@
 @Date   : 2025/10/15 16:07
 """
 import uuid
+from datetime import datetime, timedelta
 
 from fastapi import Depends, Form
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -11,6 +12,7 @@ from starlette.requests import Request
 from starlette.responses import RedirectResponse
 from starlette.status import HTTP_401_UNAUTHORIZED, HTTP_303_SEE_OTHER
 
+from ..constants import CACHE
 from ..providers import Provider
 from ..template import templates
 from ..utils.depends_func import get_resources, get_current_admin
@@ -71,9 +73,8 @@ class UsernamePasswordProvider(Provider):
         path = request.scope["path"]
         admin = None
         if token:
-            admin_id = 1
+            admin_id = CACHE.get(token, 0)
             admin = await self.admin_model.get_or_none(pk=admin_id)
-
         request.state.admin = admin
 
         # 判断是否是admin用户 而且正在登录页面
@@ -90,6 +91,7 @@ class UsernamePasswordProvider(Provider):
         remember_me = form.get("remember_me")
 
         admin = await self.admin_model.get_or_none(username=username)
+        token = request.cookies.get("access_token", uuid.uuid4().hex)
 
         if not admin or not check_password(password, admin.password):
             return templates.TemplateResponse(
@@ -104,7 +106,6 @@ class UsernamePasswordProvider(Provider):
         else:
             expire = 3600
             response.delete_cookie("remember_me")
-        token = uuid.uuid4().hex
         response.set_cookie(
             self.access_token,
             token,
@@ -112,6 +113,8 @@ class UsernamePasswordProvider(Provider):
             path=request.app.admin_path,
             httponly=True,
         )
+        expire_timestamp = datetime.now() + timedelta(expire)
+        CACHE.update({token: admin.id})
         # await redis.set(constants.LOGIN_USER.format(token=token), admin.pk, ex=expire)
         return response
 

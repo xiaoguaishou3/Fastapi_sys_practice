@@ -84,15 +84,19 @@ app.include_router(router)
 async def home(
     request: Request,
     resources=Depends(get_resources),
+    admin=Depends(get_current_admin)
 ):
-    return templates.TemplateResponse(
-        "dashboard.html",
-        context={
-            "request": request,
-            "resources": resources,
-            "resource_label": "Dashboard",
-            "page_pre_title": "overview",
-            "page_title": "Dashboard",
-        },
-    )
+    if admin:
+        return templates.TemplateResponse(
+            "dashboard.html",
+            context={
+                "request": request,
+                "resources": resources,
+                "resource_label": "Dashboard",
+                "page_pre_title": "overview",
+                "page_title": "Dashboard",
+            },
+        )
+    else:
+        return RedirectResponse(url=request.app.admin_path + "/login", status_code=HTTP_303_SEE_OTHER)
 
