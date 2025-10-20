@@ -164,6 +164,8 @@ class UsernamePasswordProvider(Provider):
         admin = Depends(get_current_admin),
         resources = Depends(get_resources),
     ):
+        if not admin:
+            return RedirectResponse(url=request.app.admin_path + self.login_path, status_code=HTTP_401_UNAUTHORIZED)
         error = None
         if not check_password(old_password, admin.password):
             error = _("old_password_error")
