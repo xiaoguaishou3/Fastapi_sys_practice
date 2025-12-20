@@ -71,6 +71,14 @@ class UsernamePasswordProvider(Provider):
         app.add_middleware(BaseHTTPMiddleware, dispatch=self.auth_middleware)
 
     async def auth_middleware(self, request: Request, call_next):
+        """
+        Interception requests include:
+        1. An initialization account has been created. Re-visiting /admin/init will intercept and redirect it.
+        2. Access to /admin/password without logging into the administrator account will be intercepted and returned to status401.
+        :param request:
+        :param call_next:
+        :return:
+        """
         token = request.cookies.get(self.access_token)
         path = request.scope["path"]
         admin = None
