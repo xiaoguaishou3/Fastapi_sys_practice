@@ -80,7 +80,7 @@ class UsernamePasswordProvider(Provider):
         request.state.admin = admin
 
         # 判断是否是admin用户 而且正在登录页面
-        if admin and path == self.login_path:
+        if admin and (self.login_path in path):
             return RedirectResponse(url=request.app.admin_path, status_code=HTTP_303_SEE_OTHER)
 
         response = await call_next(request)
